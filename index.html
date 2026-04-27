@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Joca e Gica - Brilho da Vitória</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', 'Poppins', 'Arial', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(145deg, #fff0cf, #ffe0f0, #d4f3ff);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      perspective: 800px;
+    }
+
+    .game {
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 245, 0.98);
+      border-radius: 56px;
+      padding: 20px 24px 30px;
+      box-shadow: 0 25px 45px rgba(0, 0, 0, 0.2), inset 0 1px 2px rgba(255,255,255,0.8);
+      backdrop-filter: blur(2px);
+      transition: all 0.2s ease;
+      border: 1px solid rgba(255,215,150,0.6);
+    }
+
+    h1 {
+      background: linear-gradient(135deg, #ff8c1a, #ff3b8c);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      font-size: 2.4rem;
+      margin-bottom: 4px;
+      letter-spacing: -0.5px;
+      text-shadow: 2px 2px 8px rgba(0,0,0,0.05);
+    }
+
+    .subtitle {
+      font-weight: 600;
+      color: #a1622b;
+      background: #fff2dd;
+      display: inline-block;
+      padding: 4px 18px;
+      border-radius: 40px;
+      font-size: 0.85rem;
+      margin-bottom: 18px;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.05), 0 2px 4px rgba(0,0,0,0.05);
+    }
+
+    .scoreboard {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .score {
+      flex: 1;
+      padding: 14px 6px;
+      border-radius: 34px;
+      font-weight: 800;
+      font-size: 1.1rem;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+      transition: 0.2s;
+    }
+
+    .joca {
+      background: linear-gradient(145deg, #b5e0ff, #7fc9ff);
+      color: #003c99;
+      border-bottom: 3px solid #0055cc;
+    }
+
+    .gica {
+      background: linear-gradient(145deg, #ffc0e0, #ff94c2);
+      color: #a1004b;
+      border-bottom: 3px solid #d4006e;
+    }
+
+    .mode-buttons {
+      display: flex;
+      gap: 14px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .mode-buttons button {
+      background: #f0ede8;
+      color: #b45f1b;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 40px;
+      font-weight: bold;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: 0.2s;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .mode-buttons button:active {
+      transform: scale(0.96);
+    }
+
+    .status {
+      background: #fef3e0;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #c15a1c;
+      padding: 10px;
+      border-radius: 60px;
+      margin-bottom: 20px;
+      letter-spacing: 1px;
+      box-shadow: inset 0 0 0 2px white, 0 4px 8px rgba(0,0,0,0.05);
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 25px;
+      background: rgba(255,245,225,0.5);
+      padding: 8px;
+      border-radius: 48px;
+    }
+
+    .cell {
+      aspect-ratio: 1;
+      background: #ffffffea;
+      border: 3px solid #ffcd7e;
+      border-radius: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.12s linear;
+      box-shadow: 0 8px 12px rgba(0,0,0,0.1);
+      backdrop-filter: blur(2px);
+      position: relative;
+    }
+
+    .cell:active {
+      transform: scale(0.94);
+    }
+
+    /* Efeito de brilho para as células vencedoras */
+    .cell.winner-glow {
+      background: radial-gradient(circle, #fff9c4, #ffe082);
+      border: 3px solid #ffd700;
+      box-shadow: 0 0 20px 5px #ffcc00, 0 0 30px 8px rgba(255,215,0,0.6);
+      animation: pulseWin 0.8s ease-in-out infinite alternate;
+      transform: scale(1.02);
+    }
+
+    .cell.winner-glow.x {
+      color: #004ecc;
+      text-shadow: 0 0 12px #88bbff;
+    }
+
+    .cell.winner-glow.o {
+      color: #dd0066;
+      text-shadow: 0 0 12px #ff99cc;
+    }
+
+    @keyframes pulseWin {
+      0% {
+        box-shadow: 0 0 5px 2px #ffcc00, 0 0 15px 4px rgba(255,200,0,0.5);
+        filter: brightness(1);
+      }
+      100% {
+        box-shadow: 0 0 25px 10px #ffdd44, 0 0 35px 12px rgba(255,220,0,0.8);
+        filter: brightness(1.08);
+      }
+    }
+
+    .x {
+      color: #1e7eff;
+      text-shadow: 2px 2px 6px rgba(0,100,255,0.3);
+    }
+
+    .o {
+      color: #ff3482;
+      text-shadow: 2px 2px 8px rgba(255,20,100,0.3);
+    }
+
+    button {
+      background: linear-gradient(105deg, #ffaa33, #ff7b1c);
+      border: none;
+      padding: 12px 24px;
+      border-radius: 44px;
+      font-weight: bold;
+      font-size: 1.1rem;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #aa4a0c;
+      transition: 0.07s linear;
+    }
+
+    button:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #aa4a0c;
+    }
+
+    @media (max-width: 460px) {
+      .game {
+        padding: 18px;
+      }
+      .cell {
+        font-size: 2.4rem;
+        border-radius: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="game">
+  <h1>⚡ Joca x Gica ⚡</h1>
+  <div class="subtitle">Modo Máquina - Brilho da Vitória ✨</div>
+
+  <div class="scoreboard">
+    <div class="score joca">🐶 Joca (X)<br><span id="scoreX">0</span></div>
+    <div class="score gica">🐱 Gica (O)<br><span id="scoreO">0</span></div>
+  </div>
+
+  <div class="mode-buttons">
+    <button onclick="setMode('cpu')">🤖 Máquina (Profissional)</button>
+    <button onclick="setMode('pvp')">👥 2 Pessoas</button>
+  </div>
+
+  <div class="status" id="status">🎯 Vez do Joca (X)</div>
+
+  <div class="board" id="board"></div>
+
+  <button onclick="resetGame()">🔄 Novo Jogo</button>
+</div>
+
+<script>
+  // ---------- DOM elements ----------
+  const boardEl = document.getElementById('board');
+  const statusText = document.getElementById('status');
+  const scoreXSpan = document.getElementById('scoreX');
+  const scoreOSpan = document.getElementById('scoreO');
+
+  // ---------- game state ----------
+  let board = Array(9).fill('');
+  let currentTurn = 'X';       // X = Joca (humano ou player1), O = Gica (CPU ou player2)
+  let gameActive = true;
+  let pointsX = 0;
+  let pointsO = 0;
+  let gameMode = 'cpu';        // 'cpu' ou 'pvp'
+  let winningCombo = null;     // guarda a combinação vencedora para aplicar brilho
+
+  // Combinacoes vencedoras
+  const winPatterns = [
+    [0,1,2], [3,4,5], [6,7,8],
+    [0,3,6], [1,4,7], [2,5,8],
+    [0,4,8], [2,4,6]
+  ];
+
+  // ------ Render dinâmico com brilho nas células vencedoras ------
+  function renderBoard() {
+    boardEl.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+      if (board[i] === 'X') cell.classList.add('x');
+      if (board[i] === 'O') cell.classList.add('o');
+      
+      // Aplica a classe de brilho se esta célula faz parte da combinação vencedora
+      if (winningCombo && winningCombo.includes(i)) {
+        cell.classList.add('winner-glow');
+      }
+      
+      cell.textContent = board[i];
+      cell.addEventListener('click', (function(idx) {
+        return function() { handleClick(idx); };
+      })(i));
+      boardEl.appendChild(cell);
+    }
+  }
+
+  // ----- Funções utilitárias -----
+  function updateStatusMessage() {
+    if (!gameActive) return;
+    if (currentTurn === 'X') {
+      statusText.textContent = '🐕 Joca (X) — sua vez!';
+    } else {
+      if (gameMode === 'cpu') statusText.textContent = '🐈 Gica (O) está pensando...';
+      else statusText.textContent = '🐈 Gica (O) — sua vez!';
+    }
+  }
+
+  // Retorna a combinação vencedora (array) ou null
+  function getWinningCombination() {
+    for (let pattern of winPatterns) {
+      const [a,b,c] = pattern;
+      if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+        return pattern;
+      }
+    }
+    return null;
+  }
+
+  // Checar vencedor (retorna 'X', 'O' ou null)
+  function checkWinnerOnBoard() {
+    const combo = getWinningCombination();
+    if (combo) return board[combo[0]];
+    return null;
+  }
+
+  function isBoardFull() {
+    return board.every(cell => cell !== '');
+  }
+
+  // Processar fim de jogo (vitória ou empate) COM BRILHO
+  function handleGameOver(winner) {
+    if (winner === 'X') {
+      pointsX++;
+      scoreXSpan.textContent = pointsX;
+      statusText.textContent = '🏆 Joca venceu! ✨ Peças brilham! ✨';
+      gameActive = false;
+      // Identifica e guarda a combinação vencedora
+      winningCombo = getWinningCombination();
+      renderBoard();  // re-renderiza com brilho
+      return true;
+    }
+    else if (winner === 'O') {
+      pointsO++;
+      scoreOSpan.textContent = pointsO;
+      statusText.textContent = '🏆 Gica venceu! ✨ Peças brilham! ✨';
+      gameActive = false;
+      winningCombo = getWinningCombination();
+      renderBoard();
+      return true;
+    }
+    else if (isBoardFull()) {
+      statusText.textContent = '🤝 Empate! Ninguém venceu.';
+      gameActive = false;
+      winningCombo = null;
+      renderBoard();
+      return true; // empate sinalizado
+    }
+    return false;
+  }
+
+  // Alternar turno
+  function switchTurn() {
+    currentTurn = (currentTurn === 'X') ? 'O' : 'X';
+    updateStatusMessage();
+  }
+
+  // Limpa brilho e reseta combinação vencedora (usado no reset)
+  function clearWinGlow() {
+    winningCombo = null;
+  }
+
+  // Ação principal de jogar uma posição
+  function makeMove(position, player) {
+    if (!gameActive) return false;
+    if (board[position] !== '') return false;
+    if (currentTurn !== player) return false;
+
+    board[position] = player;
+    
+    // Antes de renderizar, verifica se há combinação vencedora
+    const winner = checkWinnerOnBoard();
+    if (winner) {
+      renderBoard();
+      handleGameOver(winner);
+      return true;
+    }
+
+    if (isBoardFull()) {
+      renderBoard();
+      handleGameOver(null);
+      return true;
+    }
+
+    // Sem vencedor, renderiza normalmente (sem brilho)
+    winningCombo = null;
+    renderBoard();
+    
+    // Troca turno
+    switchTurn();
+    return true;
+  }
+
+  // ------------- MÁQUINA PROFISSIONAL + DEFESAS IMPENETRÁVEIS -------------
+  // Minimax completo (IA invencível)
+  function minimax(boardArr, depth, isMaximizing) {
+    const winner = evaluateBoardForMinimax(boardArr);
+    if (winner === 'O') return 10 - depth;   // IA (O) ganha
+    if (winner === 'X') return -10 + depth;  // Humano (X) ganha
+    if (isBoardFullForArray(boardArr)) return 0;
+
+    if (isMaximizing) {
+      let best = -Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (boardArr[i] === '') {
+          boardArr[i] = 'O';
+          let score = minimax(boardArr, depth + 1, false);
+          boardArr[i] = '';
+          best = Math.max(score, best);
+        }
+      }
+      return best;
+    } else {
+      let best = Infinity;
+      for (let i = 0; i < 9; i++) {
+        if (boardArr[i] === '') {
+          boardArr[i] = 'X';
+          let score = minimax(boardArr, depth + 1, true);
+          boardArr[i] = '';
+          best = Math.min(score, best);
+        }
+      }
+      return best;
+    }
+  }
+
+  function evaluateBoardForMinimax(boardArr) {
+    for (let pattern of winPatterns) {
+      const [a,b,c] = pattern;
+      if (boardArr[a] && boardArr[a] === boardArr[b] && boardArr[a] === boardArr[c]) {
+        return boardArr[a];
+      }
+    }
+    return null;
+  }
+
+  function isBoardFullForArray(boardArr) {
+    return boardArr.every(cell => cell !== '');
+  }
+
+  // Melhor movimento para IA (O) usando minimax puro -> IA PERFEITA
+  function getBestMoveWithMinimax() {
+    let bestScore = -Infinity;
+    let bestMove = null;
+    for (let i = 0; i < 9; i++) {
+      if (board[i] === '') {
+        board[i] = 'O';
+        let score = minimax(board, 0, false);
+        board[i] = '';
+        if (score > bestScore) {
+          bestScore = score;
+          bestMove = i;
+        }
+      }
+    }
+    return bestMove;
+  }
+
+  // Máquina joga (chamada após humano ou quando ativado)
+  async function computerMove() {
+    if (!gameActive) return;
+    if (currentTurn !== 'O') return;
+    if (gameMode !== 'cpu') return;
+
+    await new Promise(resolve => setTimeout(resolve, 160));
+
+    if (!gameActive || currentTurn !== 'O' || gameMode !== 'cpu') return;
+
+    const bestIndex = getBestMoveWithMinimax();
+    if (bestIndex !== null && board[bestIndex] === '') {
+      makeMove(bestIndex, 'O');
+    } else {
+      if (!isBoardFull() && gameActive && currentTurn === 'O') {
+        for (let i = 0; i < 9; i++) {
+          if (board[i] === '') {
+            makeMove(i, 'O');
+            break;
+          }
+        }
+      }
+    }
+  }
+
+  // Função para garantir que após movimento humano a máquina responda
+  function afterHumanMove() {
+    if (gameMode === 'cpu' && gameActive && currentTurn === 'O') {
+      computerMove();
+    }
+  }
+
+  // ----------------- HANDLE CLICK (Humano X ou PvP) -----------------
+  function handleClick(index) {
+    if (!gameActive) return;
+    // Caso modo CPU E seja a vez da máquina, não aceita cliques humanos
+    if (gameMode === 'cpu' && currentTurn === 'O') {
+      return;
+    }
+
+    // Modo PvP: ambos alternam normalmente
+    if (gameMode === 'pvp') {
+      if (board[index] !== '' || !gameActive) return;
+      const currentPlayerSymbol = currentTurn;
+      const success = makeMove(index, currentPlayerSymbol);
+      if (success && gameActive && currentTurn !== currentPlayerSymbol && gameMode === 'pvp') {
+        // nada adicional
+      }
+      return;
+    }
+
+    // MODO CPU - Joga apenas quando é X (humano)
+    if (gameMode === 'cpu' && currentTurn === 'X') {
+      if (board[index] !== '') return;
+      const moveSuccess = makeMove(index, 'X');
+      if (moveSuccess) {
+        // Após humano mover, se jogo ainda ativo e agora vez da CPU, chama IA
+        if (gameActive && currentTurn === 'O') {
+          computerMove();
+        }
+      }
+    }
+  }
+
+  // ---------- Reset completo (limpa brilho e combinação) ----------
+  function resetGame() {
+    board = Array(9).fill('');
+    gameActive = true;
+    currentTurn = 'X';
+    winningCombo = null;       // limpa o brilho
+    renderBoard();
+    updateStatusMessage();
+    
+    // Em modo cpu, nenhum movimento automático, aguarda jogador.
+    if (gameMode === 'cpu') {
+      statusText.textContent = '🐕 Joca (X) — sua vez! (IA Letal)';
+    } else {
+      statusText.textContent = '👥 Modo 2 Jogadores: Vez do Joca (X)';
+    }
+  }
+
+  // Trocar modo com reset completo e pontuação zerada
+  function setMode(mode) {
+    gameMode = mode;
+    board = Array(9).fill('');
+    gameActive = true;
+    currentTurn = 'X';
+    pointsX = 0;
+    pointsO = 0;
+    winningCombo = null;
+    scoreXSpan.textContent = '0';
+    scoreOSpan.textContent = '0';
+    renderBoard();
+    
+    if (gameMode === 'cpu') {
+      statusText.textContent = '🐕 Joca (X) — sua vez! (IA Profissional)';
+    } else {
+      statusText.textContent = '👥 Modo 2 Jogadores: Vez do Joca (X)';
+    }
+  }
+
+  // Inicialização
+  renderBoard();
+  updateStatusMessage();
+  
+  // Exportar funções globais para os botões HTML
+  window.resetGame = resetGame;
+  window.setMode = setMode;
+
+  // Pequeno ajuste: após renderização com brilho, garantir que cliques em células não interfiram quando gameActive = false
+  // O handleClick já tem a guarda !gameActive, então está seguro.
+  console.log("✨ Jogo da Velha Profissional com Brilho nas Peças Vencedoras ✨");
+</script>
+</body>
+</html>
